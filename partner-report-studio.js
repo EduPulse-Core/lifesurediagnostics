@@ -96,16 +96,16 @@
   }
 
   function eligibleBookings() {
-    const active = new Set((window.state && state.reports || [])
+    const active = new Set(((typeof state !== 'undefined' && state.reports) || [])
       .filter(function (r) { return String(r.status || '').toLowerCase() !== 'replaced'; })
       .map(function (r) { return String(r.booking_id); }));
-    return (window.state && state.bookings || []).filter(function (b) {
+    return ((typeof state !== 'undefined' && state.bookings) || []).filter(function (b) {
       return b.booking_id && !active.has(String(b.booking_id));
     });
   }
 
   function openModal() {
-    const role = window.state && state.profile && state.profile.role;
+    const role = typeof state !== 'undefined' && state.profile && state.profile.role;
     if (!['super_admin','management','lab_staff'].includes(role)) {
       notify('Partner report generation is restricted to authorized report roles.');
       return;
@@ -248,7 +248,7 @@
     if (!$('#lspsPermission').checked || !$('#lspsIdentity').checked || !$('#lspsSigned').checked) {
       return notify('Confirm written permission, patient/sample matching and partner authorization before generating.');
     }
-    if (!window.PDFLib || !window.QRCode || !window.supabaseClient) return notify('Required PDF, QR or secure session service is unavailable. Reload the command centre.');
+    if (!window.PDFLib || !window.QRCode || typeof supabaseClient === 'undefined' || !supabaseClient) return notify('Required PDF, QR or secure session service is unavailable. Reload the command centre.');
     const booking = (window.state.bookings || []).find(function (b) { return String(b.booking_id) === String(bookingId); });
     if (!booking) return notify('The selected booking could not be resolved. Refresh the command centre.');
     button.disabled = true;
@@ -273,8 +273,6 @@
       const qrData = await QRCode.toDataURL(verifyUrl.toString(), {
         width: 320, margin: 1, errorCorrectionLevel: 'Q', color: { dark: '#073b67', light: '#ffffff' }
       });
-      const qrPng = await PDFLib.PDFDocument.create();
-      const qrDoc = await PDFLib.PDFDocument.create();
       const coverPdf = await PDFLib.PDFDocument.create();
       const qrImage = await coverPdf.embedPng(dataUrlBytes(qrData));
       const coverBytes = await buildCoverPdf(booking, report, partner, partnerRef, reportDate, qrImage);
