@@ -3257,10 +3257,10 @@ function reportStationeryMeta(booking,report,overrides={}){
     test:overrides.test||booking?.test_name||booking?.package_name||"Diagnostic test",
     collection:overrides.collection||booking?.collection_type||"Centre",
     issued:overrides.issued||new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}),
-    address:"Geeta Nagar, Colaba, Mumbai, Maharashtra, India",
-    phone:"7266925657",
-    email:"lifesurediagnostics@gmail.com",
-    website:"lifesurediagnostics.vercel.app",
+    address:"Geeta Nagar, Navy Nagar, Colaba, Mumbai - Maharashtra",
+    phone:"+91 72669 25657",
+    email:"lifesurediagnostic@gmail.com",
+    website:"www.lifesurediagnostic.in",
     tagline:"CARE • PRECISION • TRUST",
     descriptor:"Diagnostic & Pathology Services",
     doctor:overrides.doctor||""
@@ -3348,7 +3348,7 @@ async function drawReportHeaderFooter(page,meta,pageNo,totalPages,logoData,qrDat
   drawFit(meta.address,left,12,190,4.8,regular,PDFLib.rgb(.82,.89,.92));
   drawFit(meta.phone+"  •  "+meta.email,W/2-35,22,180,4.8,regular,PDFLib.rgb(.82,.89,.92));
   page.drawText("CONFIDENTIAL MEDICAL DOCUMENT",{x:right-139,y:22,size:5.1,font:bold,color:PDFLib.rgb(.63,.91,.76)});
-  page.drawText("Page "+pageNo+" of "+totalPages,{x:right-62,y:10,size:5.4,font:bold,color:white});
+  if(pageNo>0)page.drawText("Page "+pageNo+" of "+totalPages,{x:right-62,y:10,size:5.4,font:bold,color:white});
   return {topPad:compact?118:211,bottomPad:42};
 }
 async function buildReportQrData(reportCode,verificationToken){
@@ -3527,12 +3527,12 @@ async function buildTextReportPdf(booking,report,text,layoutMode,overrides={},wi
     if(withStationery) drawReportHeaderFooter(page,meta,0,1,logoImg||null,qrImg||null,layoutMode==="compact");
     return page;
   };
-  let page=addPage(), pageNo=1, y=withStationery?(layoutMode==="compact"?760:745):805;
+  let page=addPage(), pageNo=1, y=withStationery?(layoutMode==="compact"?716:621):805;
   const footerTop=withStationery?(layoutMode==="compact"?54:62):28;
   const contentBottom=withStationery?footerTop:24;
   const safeText=(v)=>sanitizePdfText(v||"—");
   const maybePage=(need=24)=>{
-    if(y-need<contentBottom){ pageNo++; page=addPage(); y=withStationery?(layoutMode==="compact"?760:745):805; }
+    if(y-need<contentBottom){ pageNo++; page=addPage(); y=withStationery?(layoutMode==="compact"?716:621):805; }
   };
   const drawWrapped=(txt,x,maxW,size,font,color,leading=1.35)=>{
     const lines=wrapPdfText(font,txt,size,maxW);
