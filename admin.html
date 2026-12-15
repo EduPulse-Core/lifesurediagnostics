@@ -2999,6 +2999,11 @@ function renderReportOpsWorkspace(){
   if(inst.id && canEnter && ['entered','draft'].includes(String(inst.result_status||'').toLowerCase())) actions+=`<button class="btn btn-light" type="button" onclick="submitReportReviewFromOps()">Submit for Review</button>`;
   if(inst.id && canVerify && String(inst.result_status||'').toLowerCase()==='under_review') actions+=`<button class="btn btn-light" type="button" onclick="verifyReportFromOps()">Verify Report</button>`;
   if(canPublish && ['uploaded','under_review'].includes(String(r.status||'').toLowerCase())) actions+=`<button class="btn btn-primary" type="button" onclick="publishReportFromOps()">Publish Securely</button>`;
+  if(['super_admin','management'].includes(state.profile?.role) && String(r.status||'').toLowerCase()==='published') {
+    actions+=r.lifesure_verified_at
+      ? '<span class="report-status-pill" style="background:#e9f8ef;color:#16743a">LifeSure verified • '+esc(fmtDate(r.lifesure_verified_at))+'</span>'
+      : '<button class="btn btn-primary" type="button" onclick="markLifeSureVerifiedFromOps()">Mark Verified by LifeSure</button>';
+  }
 
   document.getElementById('reportOpsBody').innerHTML=`
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -3089,6 +3094,19 @@ async function publishReportFromOps(){
 
 document.getElementById('reportOpsModal')?.addEventListener('click',e=>{if(e.target.id==='reportOpsModal')closeReportOps()});
 
+
+
+async function markLifeSureVerifiedFromOps(){
+  try{
+    if(!activeReportOpsId) throw new Error('Open a report first.');
+    if(!['super_admin','management'].includes(state.profile?.role)) throw new Error('Only authorized management can mark LifeSure verification.');
+    if(!confirm('Confirm that the original partner report and final LifeSure patient PDF have been checked and are ready for LifeSure verification?')) return;
+    const result=await secureRpc('mark_lifesure_report_verified',{p_report_id:activeReportOpsId});
+    if(!result?.verified) throw new Error('LifeSure verification was not confirmed by the server.');
+    showToast('Report marked verified by LifeSure Diagnostics.');
+    await openReportOps(activeReportOpsId); await refreshAll();
+  }catch(error){console.error('LIFESURE VERIFY ERROR:',error);showToast(error.message||'Unable to mark report verified.');}
+}
 
 let activeSmartReportContext=null;
 let activeSmartReportOverrides={};
