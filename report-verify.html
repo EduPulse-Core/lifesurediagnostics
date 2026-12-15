@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LifeSure Diagnostics | Report Verification</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#073b67;--blue:#0877a8;--green:#279b45;--muted:#607386}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#17364f;font-family:Inter,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{width:min(540px,100%);background:#fff;border:1px solid #dbe5eb;border-radius:20px;box-shadow:0 18px 55px #0a35501a;overflow:hidden}
+.top{padding:25px;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff}.brand{font-size:24px;font-weight:900}.brand span{color:#83df91}.top p{margin:7px 0 0;color:#d9edf5;font-size:13px}
+.body{padding:26px}.state{display:flex;align-items:center;gap:12px;font-weight:850;font-size:19px}.dot{width:14px;height:14px;border-radius:50%;background:#d99b25}.dot.ok{background:var(--green)}.dot.bad{background:#c83d42}
+p{line-height:1.55;color:var(--muted);font-size:14px}.grid{margin-top:20px;border:1px solid #dce6eb;border-radius:12px;overflow:hidden}.row{display:flex;justify-content:space-between;gap:18px;padding:13px 14px;border-bottom:1px solid #edf1f4;font-size:13px}.row:last-child{border:0}.row b{color:#203e55}.row span{text-align:right;color:#526b7d;overflow-wrap:anywhere}.foot{padding:15px 26px;background:#f6f9fa;color:#6a7f8e;font-size:11px}
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="top"><div class="brand">Life<span>Sure</span> Diagnostics</div><p>Precision in Every Test. Care in Every Result.</p></header>
+  <section class="body">
+    <div class="state"><i class="dot" id="dot"></i><span id="heading">Checking report…</span></div>
+    <p id="message">Please wait while we check the report reference against the LifeSure verification service.</p>
+    <div class="grid" id="details" hidden></div>
+  </section>
+  <footer class="foot">This page verifies the publication status of a LifeSure report reference. It does not independently validate clinical results or replace the performing laboratory's signed report.</footer>
+</main>
+<script>
+const SUPABASE_URL="https://evzgfprzxsgxsymvwsip.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IJC51IW4TePmMzCsbJ7Vyw_6fkqqV67";
+(async function(){
+ const params=new URLSearchParams(location.search);
+ const report=params.get('report'),token=params.get('token');
+ const heading=document.getElementById('heading'),message=document.getElementById('message'),dot=document.getElementById('dot'),details=document.getElementById('details');
+ function showRows(data){
+   const rows=[['Report reference',data.report_code],['Report type',data.report_type],['Publication status',data.status],['Report date',data.report_date?new Date(data.report_date).toLocaleString('en-IN'):'—'],['Version',data.version]];
+   details.innerHTML=rows.map(function(r){return '<div class="row"><b>'+String(r[0])+'</b><span>'+String(r[1]??'—').replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);})+'</span></div>';}).join('');
+   details.hidden=false;
+ }
+ try{
+   if(!report||!token)throw new Error('This QR code is incomplete. Scan the QR printed on the report again.');
+   if(!window.supabase?.createClient)throw new Error('Verification service is temporarily unavailable.');
+   const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+   const {data,error}=await client.rpc('verify_report_public',{p_report_code:report,p_verification_token:token});
+   if(error)throw error;
+   if(data?.verified){
+     dot.classList.add('ok');heading.textContent='Report publication verified';message.textContent='This report reference matches a published LifeSure Diagnostics record. Clinical testing and authorization remain with the performing laboratory.';showRows(data);
+   }else{
+     dot.classList.add('bad');heading.textContent='Report not verified';message.textContent='This report is not currently verifiable. It may be unpublished, superseded, withdrawn, or the QR may be invalid.';
+   }
+ }catch(e){
+   dot.classList.add('bad');heading.textContent='Verification unavailable';message.textContent=e.message||'Unable to verify this report at this time.';
+ }
+})();
+</script>
+</body>
+</html>
