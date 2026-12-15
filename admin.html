@@ -3522,12 +3522,14 @@ async function buildTextReportPdf(booking,report,text,layoutMode,overrides={},wi
     try{ const logoBytes=await fetch("logo.png").then(r=>{if(!r.ok)throw new Error("logo");return r.arrayBuffer()}); logoImg=await pdf.embedPng(logoBytes); }catch(_){ logoImg=null; }
     try{ const qrDataUrl=await buildReportQrData(meta.reportCode,meta.verificationToken); if(qrDataUrl) qrImg=await pdf.embedPng(await dataUrlToUint8Array(qrDataUrl)); }catch(_){ qrImg=null; }
   }
+  let pageNo=1;
   const addPage=()=>{
     const page=pdf.addPage([pageW,pageH]);
-    if(withStationery) drawReportHeaderFooter(page,meta,0,1,logoImg||null,qrImg||null,layoutMode==="compact");
+    // First page gets the full masthead; all automatically-created later pages use the compact continuation header.
+    if(withStationery) drawReportHeaderFooter(page,meta,0,1,logoImg||null,qrImg||null,pageNo>1);
     return page;
   };
-  let page=addPage(), pageNo=1, y=withStationery?(layoutMode==="compact"?716:621):805;
+  let page=addPage(), y=withStationery?(layoutMode==="compact"?716:621):805;
   const footerTop=withStationery?(layoutMode==="compact"?54:62):28;
   const contentBottom=withStationery?footerTop:24;
   const safeText=(v)=>sanitizePdfText(v||"—");
