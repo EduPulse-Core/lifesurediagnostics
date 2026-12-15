@@ -3267,7 +3267,7 @@ function reportStationeryMeta(booking,report,overrides={}){
   };
 }
 
-async function drawReportHeaderFooter(page,meta,pageNo,totalPages,logoData,qrData,compact=false){
+async function drawReportHeaderFooter(page,meta,pageNo,totalPages,logoData,qrData,compact=false,regularFont,boldFont){
   const W=page.getWidth(),H=page.getHeight();
   const left=30,right=W-30,contentW=right-left;
   const dark=PDFLib.rgb(.024,.169,.247);
@@ -3276,8 +3276,8 @@ async function drawReportHeaderFooter(page,meta,pageNo,totalPages,logoData,qrDat
   const muted=PDFLib.rgb(.37,.46,.51);
   const pale=PDFLib.rgb(.94,.97,.98);
   const white=PDFLib.rgb(1,1,1);
-  const regular=PDFLib.StandardFonts.Helvetica;
-  const bold=PDFLib.StandardFonts.HelveticaBold;
+  const regular=regularFont;
+  const bold=boldFont;
   const drawFit=(text,x,y,maxWidth,size,font,color,minSize=5)=>{
     const value=sanitizePdfText(text||"");
     let s=size;
@@ -3526,7 +3526,7 @@ async function buildTextReportPdf(booking,report,text,layoutMode,overrides={},wi
   const addPage=()=>{
     const page=pdf.addPage([pageW,pageH]);
     // First page gets the full masthead; all automatically-created later pages use the compact continuation header.
-    if(withStationery) drawReportHeaderFooter(page,meta,0,1,logoImg||null,qrImg||null,pageNo>1);
+    if(withStationery) drawReportHeaderFooter(page,meta,0,1,logoImg||null,qrImg||null,pageNo>1,regular,bold);
     return page;
   };
   let page=addPage(), y=withStationery?(layoutMode==="compact"?716:621):805;
@@ -3634,6 +3634,8 @@ async function buildPdfStationeryReport(booking,report,originalFile,layoutMode,o
   if(!window.PDFLib?.PDFDocument) throw new Error("PDF stationery engine is unavailable.");
   const original=await PDFLib.PDFDocument.load(await originalFile.arrayBuffer());
   const out=await PDFLib.PDFDocument.create();
+  const regular=await out.embedFont(PDFLib.StandardFonts.Helvetica);
+  const bold=await out.embedFont(PDFLib.StandardFonts.HelveticaBold);
   const logoBytes=await fetch("logo.png").then(r=>r.arrayBuffer());
   const logoImg=await out.embedPng(logoBytes);
   const meta=reportStationeryMeta(booking,report,overrides);
@@ -3655,7 +3657,7 @@ async function buildPdfStationeryReport(booking,report,originalFile,layoutMode,o
     const x=(targetW-w)/2,y=usableBottom+(maxH-h)/2;
     const embedded=await out.embedPage(src);
     page.drawPage(embedded,{x,y,width:w,height:h});
-    drawReportHeaderFooter(page,meta,i+1,total,logoImg,qrImg,layoutMode==="compact");
+    drawReportHeaderFooter(page,meta,i+1,total,logoImg,qrImg,layoutMode==="compact",regular,bold);
   }
   return new Blob([await out.save({useObjectStreams:true})],{type:"application/pdf"});
 }
