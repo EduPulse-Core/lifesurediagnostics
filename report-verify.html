@@ -1,57 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>LifeSure Diagnostics | Report Verification</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#073b67">
+<title>Report Verification | LifeSure Diagnostics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#073b67;--blue:#0877a8;--green:#279b45;--muted:#607386}
-*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#17364f;font-family:Inter,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{width:min(540px,100%);background:#fff;border:1px solid #dbe5eb;border-radius:20px;box-shadow:0 18px 55px #0a35501a;overflow:hidden}
-.top{padding:25px;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff}.brand{font-size:24px;font-weight:900}.brand span{color:#83df91}.top p{margin:7px 0 0;color:#d9edf5;font-size:13px}
-.body{padding:26px}.state{display:flex;align-items:center;gap:12px;font-weight:850;font-size:19px}.dot{width:14px;height:14px;border-radius:50%;background:#d99b25}.dot.ok{background:var(--green)}.dot.bad{background:#c83d42}
-p{line-height:1.55;color:var(--muted);font-size:14px}.grid{margin-top:20px;border:1px solid #dce6eb;border-radius:12px;overflow:hidden}.row{display:flex;justify-content:space-between;gap:18px;padding:13px 14px;border-bottom:1px solid #edf1f4;font-size:13px}.row:last-child{border:0}.row b{color:#203e55}.row span{text-align:right;color:#526b7d;overflow-wrap:anywhere}.foot{padding:15px 26px;background:#f6f9fa;color:#6a7f8e;font-size:11px}
+:root{--navy:#062f55;--blue:#0877a8;--green:#279b45;--ink:#102d45;--muted:#63798b;--line:#dce8ed;--bg:#f3f8fa}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 4%,#dff3e7 0,transparent 35%),radial-gradient(ellipse at 90% 10%,#dceefa 0,transparent 34%),var(--bg);color:var(--ink);font-family:'DM Sans',Arial,sans-serif}
+a{color:inherit}.shell{max-width:1120px;margin:auto;padding:28px 22px 42px}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:42px}.brand{display:flex;align-items:center;gap:13px}.brand img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 6px 12px #073b6720)}.brand-name{font:800 25px Manrope,sans-serif;letter-spacing:-1.2px;color:var(--navy)}.brand-name span{color:var(--green)}.tagline{font-size:11px;color:var(--muted);margin-top:3px}.nav-pill{border:1px solid #cfe0e8;background:#ffffffb8;border-radius:999px;padding:9px 14px;font-size:11px;font-weight:800;color:#426174;display:flex;align-items:center;gap:8px}.pulse{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 5px #279b4518}
+.hero{text-align:center;max-width:720px;margin:0 auto 26px;animation:rise .65s ease both}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #cfe5d7;background:#f5fcf7;color:#18783a;border-radius:999px;padding:8px 13px;font-size:10px;font-weight:800;letter-spacing:1.2px}.hero h1{font:800 clamp(30px,5vw,48px)/1.1 Manrope,sans-serif;letter-spacing:-2px;color:var(--navy);margin:19px 0 12px}.hero h1 span{color:var(--green)}.hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.75}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.75fr);gap:18px;align-items:start}.panel{background:#ffffffed;border:1px solid #dce8ed;border-radius:22px;box-shadow:0 22px 65px #073b6710;overflow:hidden;animation:rise .7s ease both}.panel-head{padding:22px 24px;border-bottom:1px solid #edf2f4;background:linear-gradient(120deg,#fff,#f8fcfd)}.panel-head h2{font:800 17px Manrope;margin:0;color:var(--navy)}.panel-head p{margin:6px 0 0;color:var(--muted);font-size:12px}.form{padding:23px 24px 24px}.label{display:block;font-size:11px;font-weight:800;color:#36556a;margin:0 0 8px}.input-wrap{position:relative;margin-bottom:17px}.input-wrap input{width:100%;border:1px solid #cfdde5;border-radius:12px;padding:14px 15px;font:500 14px 'DM Sans';color:var(--ink);outline:none;background:#fff;transition:border .2s,box-shadow .2s}.input-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 4px #0877a817}.hint{font-size:10px;color:#7a8d9a;margin-top:7px;line-height:1.5}.submit{width:100%;border:0;border-radius:12px;padding:15px 18px;background:linear-gradient(105deg,var(--navy),var(--blue));color:white;font:800 13px 'DM Sans';cursor:pointer;box-shadow:0 9px 20px #0877a82b;transition:transform .2s,box-shadow .2s}.submit:hover{transform:translateY(-2px);box-shadow:0 13px 24px #0877a833}.submit:disabled{opacity:.6;cursor:wait;transform:none}.privacy{display:flex;gap:9px;align-items:flex-start;margin-top:16px;color:#718593;font-size:10px;line-height:1.55}.privacy svg{flex:0 0 16px;color:var(--green)}
+.side{padding:23px}.side-card{border-radius:16px;background:linear-gradient(145deg,#073b67,#0877a8);padding:20px;color:white;position:relative;overflow:hidden}.side-card:after{content:'';position:absolute;width:180px;height:180px;border:1px solid #ffffff20;border-radius:50%;right:-75px;top:-80px;box-shadow:0 0 0 24px #ffffff09,0 0 0 50px #ffffff07}.side-icon{width:44px;height:44px;border-radius:13px;background:#ffffff1a;display:grid;place-items:center;margin-bottom:16px}.side-card h3{font:800 17px Manrope;margin:0 0 8px;position:relative;z-index:1}.side-card p{font-size:11px;line-height:1.65;color:#d8eaf3;margin:0;position:relative;z-index:1}.steps{padding:19px 3px 0}.steps h4{font:800 11px Manrope;color:var(--navy);margin:0 0 13px}.step{display:flex;gap:11px;margin:12px 0;color:#5f7484;font-size:11px;line-height:1.5}.num{width:23px;height:23px;border-radius:8px;display:grid;place-items:center;background:#e9f6ed;color:#208441;font-weight:800;flex:0 0 23px}
+.result{display:none;margin:0 24px 24px;border-radius:16px;padding:18px;border:1px solid var(--line);animation:rise .35s ease both}.result.show{display:block}.result.success{background:linear-gradient(145deg,#f1fbf4,#fff);border-color:#bfe4ca}.result.pending{background:#fffaf0;border-color:#f0dfb8}.result.error{background:#fff5f5;border-color:#f1d0d0}.result-top{display:flex;align-items:center;gap:12px}.result-icon{width:42px;height:42px;border-radius:13px;background:#dff4e5;color:#19833e;display:grid;place-items:center;flex:0 0 42px}.pending .result-icon{background:#fff0c9;color:#9a6b0b}.error .result-icon{background:#ffe2e2;color:#b33131}.result h3{font:800 16px Manrope;margin:0;color:var(--navy)}.result .sub{font-size:11px;color:#657b89;margin-top:4px}.result-msg{font-size:12px;line-height:1.7;color:#456071;margin:15px 0 0}.verify-date{display:inline-flex;margin-top:13px;padding:8px 11px;background:#e2f5e8;color:#176c35;border-radius:9px;font-size:10px;font-weight:800}.thanks{margin-top:13px;padding-top:12px;border-top:1px solid #d9ecdf;font-size:11px;color:#247342;line-height:1.6;font-weight:600}
+.footer{margin-top:28px;text-align:center;color:#8093a0;font-size:10px;line-height:1.8}.footer strong{color:#4e697b}.footer-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:8px}.footer a{text-decoration:none;color:#42677e;font-weight:700}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@media(max-width:760px){.shell{padding:18px 14px 30px}.nav{margin-bottom:30px}.nav-pill{display:none}.layout{grid-template-columns:1fr}.side{order:2}.hero h1{letter-spacing:-1.2px}.panel-head,.form{padding-left:19px;padding-right:19px}.result{margin-left:19px;margin-right:19px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="card">
-  <header class="top"><div class="brand">Life<span>Sure</span> Diagnostics</div><p>Precision in Every Test. Care in Every Result.</p></header>
-  <section class="body">
-    <div class="state"><i class="dot" id="dot"></i><span id="heading">Checking report…</span></div>
-    <p id="message">Please wait while we check the report reference against the LifeSure verification service.</p>
-    <div class="grid" id="details" hidden></div>
-  </section>
-  <footer class="foot">This page verifies the publication status of a LifeSure report reference. It does not independently validate clinical results or replace the performing laboratory's signed report.</footer>
+<div class="shell">
+<nav class="nav"><div class="brand"><img src="logo.png" alt="LifeSure Diagnostics logo"><div><div class="brand-name">Life<span>Sure</span> Diagnostics</div><div class="tagline">Precision in Every Test. Care in Every Result.</div></div></div><div class="nav-pill"><i class="pulse"></i> SECURE REPORT VERIFICATION</div></nav>
+<section class="hero"><div class="eyebrow"><i class="pulse"></i> CARE • PRECISION • TRUST</div><h1>Report <span>Verification</span></h1><p>Verify the authenticity and LifeSure verification status of your diagnostic report through our secure verification portal.</p></section>
+<div class="layout">
+<main class="panel"><div class="panel-head"><h2>Find your report</h2><p>Enter the patient name exactly as printed and the unique LifeSure report code.</p></div>
+<form class="form" id="verifyForm" novalidate>
+<label class="label" for="patientName">Patient full name</label><div class="input-wrap"><input id="patientName" name="patientName" autocomplete="name" maxlength="120" placeholder="Enter patient full name" required></div>
+<label class="label" for="reportCode">Unique report / patient code</label><div class="input-wrap"><input id="reportCode" name="reportCode" autocomplete="off" maxlength="64" placeholder="Example: LS-RPT-20261215-AB12CD34" required><div class="hint">Use the unique report code printed on your LifeSure report.</div></div>
+<button class="submit" id="verifyBtn" type="submit">Verify report securely&nbsp; →</button>
+<div class="privacy"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg><span>Your search is checked against the LifeSure verification register. We do not display test results, medical history or downloadable reports on this public page.</span></div>
+</form>
+<section class="result" id="result" aria-live="polite"><div class="result-top"><div class="result-icon" id="resultIcon"></div><div><h3 id="resultTitle"></h3><div class="sub" id="resultSub"></div></div></div><p class="result-msg" id="resultMessage"></p><div id="verifiedAt"></div><div class="thanks" id="thanks" hidden></div></section>
 </main>
+<aside class="panel side"><div class="side-card"><div class="side-icon"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Your trust matters to us.</h3><p>LifeSure Diagnostics provides this portal to confirm whether a report has been recorded and marked as verified by LifeSure Diagnostics.</p></div><div class="steps"><h4>HOW VERIFICATION WORKS</h4><div class="step"><span class="num">1</span><span>Scan the common LifeSure QR code or open this page.</span></div><div class="step"><span class="num">2</span><span>Enter the patient name and unique report code.</span></div><div class="step"><span class="num">3</span><span>See whether LifeSure has marked the report as verified.</span></div></div></aside>
+</div>
+<footer class="footer"><strong>LifeSure Diagnostics</strong> · Collection &amp; Patient Service Centre<br>Geeta Nagar, Navy Nagar, Colaba, Mumbai – 400005, Maharashtra<br>+91 72669 25657 · lifesurediagnostic@gmail.com
+<div class="footer-links"><a href="https://www.lifesurediagnostic.in">Official website</a><a href="https://www.lifesurediagnostic.in">Contact LifeSure</a></div>
+<p>This verification confirms the LifeSure record and verification status only. Clinical testing, interpretation and authorization remain the responsibility of the identified performing laboratory.</p>© <span id="year"></span> LifeSure Diagnostics. All rights reserved.</footer>
+</div>
 <script>
 const SUPABASE_URL="https://evzgfprzxsgxsymvwsip.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IJC51IW4TePmMzCsbJ7Vyw_6fkqqV67";
-(async function(){
- const params=new URLSearchParams(location.search);
- const report=params.get('report'),token=params.get('token');
- const heading=document.getElementById('heading'),message=document.getElementById('message'),dot=document.getElementById('dot'),details=document.getElementById('details');
- function showRows(data){
-   const rows=[['Report reference',data.report_code],['Report type',data.report_type],['Publication status',data.status],['Report date',data.report_date?new Date(data.report_date).toLocaleString('en-IN'):'—'],['Version',data.version]];
-   details.innerHTML=rows.map(function(r){return '<div class="row"><b>'+String(r[0])+'</b><span>'+String(r[1]??'—').replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);})+'</span></div>';}).join('');
-   details.hidden=false;
- }
+const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}}):null;
+const $=id=>document.getElementById(id);
+$("year").textContent=new Date().getFullYear();
+function renderResult(type,title,sub,message,date){
+ const box=$("result");box.className="result show "+type;
+ $("resultTitle").textContent=title;$("resultSub").textContent=sub;$("resultMessage").textContent=message;
+ $("resultIcon").innerHTML=type==="success"?'✓':type==="pending"?'…':'!';
+ $("verifiedAt").innerHTML="";$("thanks").hidden=true;
+ if(date){const d=new Date(date);const stamp=Number.isNaN(d.getTime())?date:d.toLocaleString("en-IN",{dateStyle:"long",timeStyle:"short"});const tag=document.createElement("div");tag.className="verify-date";tag.textContent="Verified on "+stamp;$("verifiedAt").appendChild(tag);}
+ if(type==="success"){$("thanks").textContent="Thank you for choosing LifeSure Diagnostics. Your trust inspires us to serve you with care, precision and responsibility.";$("thanks").hidden=false;}
+ box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("verifyForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const name=$("patientName").value.trim(),code=$("reportCode").value.trim();
+ if(name.length<2||code.length<8){renderResult("error","Please check your details","Both fields are required","Enter the patient’s full name and the unique report code printed on the report.");return;}
+ if(!client){renderResult("error","Verification temporarily unavailable","Secure service connection failed","Please try again later or contact LifeSure Diagnostics.");return;}
+ const btn=$("verifyBtn");btn.disabled=true;btn.textContent="Checking secure register…";
  try{
-   if(!report||!token)throw new Error('This QR code is incomplete. Scan the QR printed on the report again.');
-   if(!window.supabase?.createClient)throw new Error('Verification service is temporarily unavailable.');
-   const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-   const {data,error}=await client.rpc('verify_report_public',{p_report_code:report,p_verification_token:token});
-   if(error)throw error;
-   if(data?.verified){
-     dot.classList.add('ok');heading.textContent='Report publication verified';message.textContent='This report reference matches a published LifeSure Diagnostics record. Clinical testing and authorization remain with the performing laboratory.';showRows(data);
-   }else{
-     dot.classList.add('bad');heading.textContent='Report not verified';message.textContent='This report is not currently verifiable. It may be unpublished, superseded, withdrawn, or the QR may be invalid.';
-   }
- }catch(e){
-   dot.classList.add('bad');heading.textContent='Verification unavailable';message.textContent=e.message||'Unable to verify this report at this time.';
- }
-})();
+  const {data,error}=await client.rpc("verify_lifesure_report_identity",{p_patient_name:name,p_report_code:code});
+  if(error)throw error;
+  if(!data?.matched){renderResult("error","No matching report found","Details could not be matched","Please check the patient name and unique code. If the issue continues, contact LifeSure Diagnostics.");}
+  else if(!data.verified){renderResult("pending","Report record found","Verification is pending","This report is recorded, but LifeSure Diagnostics has not yet marked it as verified. Please check again later.");}
+  else{renderResult("success","Report verified successfully","Verified by LifeSure Diagnostics","This report has been verified by LifeSure Diagnostics.",data.verified_at);}
+ }catch(err){console.error("LifeSure verification request failed",err);renderResult("error","Verification temporarily unavailable","We could not complete your request","Please try again in a few moments. If the problem continues, contact LifeSure Diagnostics.");}
+ finally{btn.disabled=false;btn.textContent="Verify report securely  →";}
+});
+const qp=new URLSearchParams(location.search);
+if(qp.get("code"))$("reportCode").value=qp.get("code");
 </script>
-</body>
-</html>
+</body></html>
