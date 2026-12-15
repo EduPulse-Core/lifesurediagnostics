@@ -3269,58 +3269,88 @@ function reportStationeryMeta(booking,report,overrides={}){
 
 async function drawReportHeaderFooter(page,meta,pageNo,totalPages,logoData,qrData,compact=false){
   const W=page.getWidth(),H=page.getHeight();
-  const left=28,right=W-28;
-  const dark=PDFLib.rgb(0.024,0.169,0.247);
-  const blue=PDFLib.rgb(0.027,0.349,0.522);
-  const green=PDFLib.rgb(0.086,0.655,0.396);
-  const muted=PDFLib.rgb(0.37,0.46,0.51);
-  const light=PDFLib.rgb(0.94,0.97,0.98);
-  const topPad=compact?78:90,bottomPad=compact?52:60;
+  const left=30,right=W-30,contentW=right-left;
+  const dark=PDFLib.rgb(.024,.169,.247);
+  const blue=PDFLib.rgb(.027,.349,.522);
+  const green=PDFLib.rgb(.086,.655,.396);
+  const muted=PDFLib.rgb(.37,.46,.51);
+  const pale=PDFLib.rgb(.94,.97,.98);
+  const white=PDFLib.rgb(1,1,1);
+  const regular=PDFLib.StandardFonts.Helvetica;
+  const bold=PDFLib.StandardFonts.HelveticaBold;
+  const drawFit=(text,x,y,maxWidth,size,font,color,minSize=5)=>{
+    const value=sanitizePdfText(text||"");
+    let s=size;
+    while(s>minSize && font.widthOfTextAtSize(value,s)>maxWidth)s-=.25;
+    page.drawText(value,{x,y,size:s,font,color});
+  };
+  const drawWrapped=(text,x,y,maxWidth,size,font,color,maxLines=2)=>{
+    const words=sanitizePdfText(text||"").split(/\s+/).filter(Boolean);
+    let line="",lines=[];
+    for(const word of words){
+      const candidate=line?line+" "+word:word;
+      if(font.widthOfTextAtSize(candidate,size)<=maxWidth)line=candidate;
+      else{if(line)lines.push(line);line=word;}
+    }
+    if(line)lines.push(line);
+    lines.slice(0,maxLines).forEach((ln,i)=>page.drawText(ln,{x,y:y-i*(size+2),size,font,color}));
+  };
 
-  // premium three-tone top rail
+  // Three-colour LifeSure brand rail.
   page.drawRectangle({x:0,y:H-5,width:W,height:5,color:dark});
   page.drawRectangle({x:0,y:H-7,width:W,height:2,color:blue});
   page.drawRectangle({x:0,y:H-9,width:W,height:2,color:green});
 
-  // brand block
-  page.drawImage(logoData,{x:left,y:H-47,width:45,height:30});
-  page.drawText("LifeSure Diagnostics",{x:left+52,y:H-30,size:15,font:PDFLib.StandardFonts.HelveticaBold,color:dark});
-  page.drawText(meta.tagline,{x:left+52,y:H-40,size:6.5,font:PDFLib.StandardFonts.HelveticaBold,color:green});
-  page.drawText(meta.descriptor,{x:left+52,y:H-49,size:6,font:PDFLib.StandardFonts.Helvetica,color:muted});
-
-  // contact block
-  const cx=310;
-  page.drawText(meta.address,{x:cx,y:H-30,size:6.3,font:PDFLib.StandardFonts.Helvetica,color:dark});
-  page.drawText(`${meta.phone}  •  ${meta.email}`,{x:cx,y:H-40,size:6.1,font:PDFLib.StandardFonts.Helvetica,color:muted});
-  page.drawText(meta.website,{x:cx,y:H-50,size:6.1,font:PDFLib.StandardFonts.Helvetica,color:blue});
-
-  // QR block on every page
-  if(qrData){
-    page.drawImage(qrData,{x:right-43,y:H-52,width:37,height:37});
-    page.drawText("VERIFY REPORT",{x:right-87,y:H-59,size:5.5,font:PDFLib.StandardFonts.HelveticaBold,color:green});
-    page.drawText("Scan for official verification",{x:right-87,y:H-67,size:5.2,font:PDFLib.StandardFonts.Helvetica,color:muted});
+  if(!compact){
+    // PAGE 1: full premium masthead and report identity.
+    if(logoData)page.drawImage(logoData,{x:left,y:H-91,width:66,height:66});
+    page.drawText("LifeSure Diagnostics",{x:left+76,y:H-42,size:18,font:bold,color:dark});
+    drawFit(meta.tagline,left+77,H-55,235,7.1,bold,green);
+    page.drawText("DIAGNOSTIC & PATHOLOGY SERVICES",{x:left+77,y:H-68,size:6.3,font:bold,color:muted});
+    const cx=350,contactW=right-cx;
+    drawFit(meta.website,cx,H-31,contactW,7.1,bold,green);
+    drawWrapped(meta.address,cx,H-43,contactW,6.2,regular,dark,2);
+    drawFit(meta.phone,cx,H-61,contactW,6.2,regular,muted);
+    drawFit(meta.email,cx,H-72,contactW,6.0,regular,muted);
+    page.drawLine({start:{x:left,y:H-101},end:{x:right,y:H-101},thickness:1.2,color:green});
+    page.drawText("LABORATORY REPORT",{x:W/2-77,y:H-125,size:15,font:bold,color:dark});
+    page.drawText("CARE  •  PRECISION  •  TRUST",{x:W/2-59,y:H-138,size:6.1,font:bold,color:green});
+    // Verification QR is intentionally limited to Page 1.
+    if(qrData){
+      page.drawImage(qrData,{x:right-43,y:H-193,width:37,height:37});
+      page.drawText("VERIFY REPORT",{x:right-91,y:H-199,size:5.4,font:bold,color:green});
+    }
+    page.drawRectangle({x:left,y:H-169,width:contentW,height:17,color:pale,borderColor:PDFLib.rgb(.86,.91,.93),borderWidth:.45});
+    drawFit("PATIENT: "+meta.patient,left+7,H-163,190,6.1,bold,dark);
+    drawFit("PATIENT ID: "+meta.patientId,left+205,H-163,110,5.7,regular,muted);
+    drawFit("REPORT NO.: "+meta.reportCode,left+330,H-163,contentW-337,5.7,bold,blue);
+    page.drawLine({start:{x:left,y:H-203},end:{x:right,y:H-203},thickness:.55,color:PDFLib.rgb(.84,.89,.92)});
+  }else{
+    // PAGE 2+: compact continuation masthead; no promotional QR or large banner.
+    if(logoData)page.drawImage(logoData,{x:left,y:H-58,width:43,height:43});
+    page.drawText("LifeSure Diagnostics",{x:left+52,y:H-32,size:13.5,font:bold,color:dark});
+    drawFit(meta.tagline,left+53,H-43,220,5.8,bold,green);
+    const cx=325,contactW=right-cx;
+    drawFit(meta.website,cx,H-26,contactW,6.4,bold,green);
+    drawFit(meta.address,cx,H-38,contactW,5.6,regular,dark);
+    drawFit(meta.phone+"  |  "+meta.email,cx,H-49,contactW,5.3,regular,muted);
+    page.drawRectangle({x:left,y:H-83,width:contentW,height:22,color:dark});
+    page.drawText("LABORATORY REPORT  (CONTINUED)",{x:left+10,y:H-75,size:9.2,font:bold,color:white});
+    drawFit("PATIENT: "+meta.patient,left+10,H-96,205,5.8,bold,dark);
+    drawFit("PATIENT ID: "+meta.patientId,left+225,H-96,135,5.5,regular,muted);
+    drawFit("REPORT NO.: "+meta.reportCode,right-150,H-96,145,5.5,bold,blue);
+    page.drawLine({start:{x:left,y:H-108},end:{x:right,y:H-108},thickness:.8,color:green});
   }
 
-  page.drawLine({start:{x:left,y:H-72},end:{x:right,y:H-72},thickness:.8,color:PDFLib.rgb(.84,.89,.92)});
-
-  // patient identity band — repeated on every page
-  page.drawRectangle({x:left,y:H-92,width:right-left,height:14,color:light,borderColor:PDFLib.rgb(.86,.91,.93),borderWidth:.4});
-  page.drawText(`Patient: ${meta.patient}`,{x:left+6,y:H-87,size:6.5,font:PDFLib.StandardFonts.HelveticaBold,color:dark});
-  page.drawText(`Patient ID: ${meta.patientId}`,{x:left+160,y:H-87,size:5.8,font:PDFLib.StandardFonts.Helvetica,color:muted});
-  page.drawText(`Booking: ${meta.booking}`,{x:left+280,y:H-87,size:5.8,font:PDFLib.StandardFonts.Helvetica,color:muted});
-  page.drawText(`Report: ${meta.reportCode}`,{x:right-145,y:H-87,size:5.8,font:PDFLib.StandardFonts.HelveticaBold,color:blue});
-
-  // footer band every page
-  page.drawRectangle({x:0,y:0,width:W,height:37,color:dark});
-  page.drawText("LifeSure Diagnostics",{x:left,y:25,size:7,font:PDFLib.StandardFonts.HelveticaBold,color:PDFLib.rgb(1,1,1)});
-  page.drawText("Geeta Nagar, Colaba, Mumbai  •  7266925657",{x:left,y:16,size:5.5,font:PDFLib.StandardFonts.Helvetica,color:PDFLib.rgb(.82,.89,.92)});
-  page.drawText("lifesurediagnostics@gmail.com  •  lifesurediagnostics.vercel.app",{x:left,y:8,size:5.5,font:PDFLib.StandardFonts.Helvetica,color:PDFLib.rgb(.82,.89,.92)});
-  page.drawText("CONFIDENTIAL MEDICAL DOCUMENT",{x:W/2-50,y:25,size:5.4,font:PDFLib.StandardFonts.HelveticaBold,color:PDFLib.rgb(.63,.91,.76)});
-  page.drawText("Please verify this report using the official LifeSure verification service.",{x:W/2-50,y:16,size:5.2,font:PDFLib.StandardFonts.Helvetica,color:PDFLib.rgb(.82,.89,.92)});
-  page.drawText(`Page ${pageNo} of ${totalPages}`,{x:W-63,y:8,size:6,font:PDFLib.StandardFonts.HelveticaBold,color:PDFLib.rgb(1,1,1)});
-  return {topPad,bottomPad};
+  // Consistent, low-profile footer on every page.
+  page.drawRectangle({x:0,y:0,width:W,height:34,color:dark});
+  page.drawText("LifeSure Diagnostics",{x:left,y:22,size:6.4,font:bold,color:white});
+  drawFit(meta.address,left,12,190,4.8,regular,PDFLib.rgb(.82,.89,.92));
+  drawFit(meta.phone+"  •  "+meta.email,W/2-35,22,180,4.8,regular,PDFLib.rgb(.82,.89,.92));
+  page.drawText("CONFIDENTIAL MEDICAL DOCUMENT",{x:right-139,y:22,size:5.1,font:bold,color:PDFLib.rgb(.63,.91,.76)});
+  page.drawText("Page "+pageNo+" of "+totalPages,{x:right-62,y:10,size:5.4,font:bold,color:white});
+  return {topPad:compact?118:211,bottomPad:42};
 }
-
 async function buildReportQrData(reportCode,verificationToken){
   try{
     if(!window.QRCode?.toDataURL || !reportCode || !verificationToken)return null;
